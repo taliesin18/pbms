@@ -1,4 +1,4 @@
-# FastAPI Project
+git# FastAPI Project
 
 A simple FastAPI application with CI/CD pipeline.
 
