@@ -1,7 +1,7 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base
 
-DATABASE_URL = "sqlite:///./app.db"
+DATABASE_URL = "sqlite:///./pbms.db"
 
 engine = create_engine(
     DATABASE_URL,
