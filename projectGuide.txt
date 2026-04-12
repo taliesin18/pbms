@@ -1,0 +1,311 @@
+# Print Business Management System (PBMS) – Startup Context Document
+
+## 1. Overview
+
+The Print Business Management System (PBMS) is a **local-first, lightweight business management solution** designed specifically for small to medium-sized printing businesses that heavily rely on Excel and manual tracking.
+
+The core goal is to:
+
+* Replace fragmented Excel-based workflows
+* Provide a simple, reliable, and offline-capable system
+* Enable gradual digital transformation with minimal disruption
+* Support future scalability toward analytics, automation, and cloud integration
+
+This system is intentionally designed to **avoid overengineering in early stages**, focusing instead on **fast deployment, usability, and real-world adoption**.
+
+---
+
+## 2. Product Vision
+
+PBMS aims to evolve into a **modular, hybrid business platform** with the following long-term characteristics:
+
+* Offline-first with optional cloud sync
+* Simple installer-based deployment (Docker-assisted)
+* Role-based access and multi-user capability
+* Reporting and analytics dashboard
+* Extendable architecture (plugins or modules)
+
+---
+
+## 3. Development Strategy
+
+The development follows a **phased, incremental approach**:
+
+### Phase 0 – Foundation (MVP)
+
+Focus: Replace Excel tracking with minimal viable system
+
+### Phase 1 – Usability & Visibility
+
+Focus: Improve user experience and introduce insights (dashboard, reports)
+
+### Phase 2 – Operational Expansion
+
+Focus: Multi-user, roles, and workflow enhancements
+
+### Phase 3 – Scaling & Intelligence
+
+Focus: Cloud sync, analytics, forecasting
+
+---
+
+## 4. Current Progress
+
+### Completed / Ongoing Work
+
+#### System Design
+
+* Identified target users: Excel-heavy printing businesses
+* Defined core workflows:
+
+  * Customer management
+  * Job tracking
+  * Status monitoring
+
+#### Database Layer
+
+* Initial schema design:
+
+  * `Customer` table
+  * `Job` table
+* SQLite selected for:
+
+  * Zero-config deployment
+  * Local-first operation
+
+#### Backend Setup
+
+* FastAPI-based backend initialized
+* SQLAlchemy ORM integration in progress
+* Basic project structure established:
+
+  * `app/`
+  * `models/`
+  * `db/`
+
+#### Development Tasks (In Progress)
+
+* ORM integration
+* Migration / initialization script setup
+* API endpoint scaffolding
+
+---
+
+## 5. Phase 0 – Quick Specification (MVP)
+
+### Objective
+
+Deliver a **simple, deployable system** that replaces Excel job tracking with minimal friction.
+
+---
+
+### Core Features
+
+#### 1. Customer Management
+
+* Add customer
+* View customer list
+* Basic details:
+
+  * Name
+  * Address
+  * Contact number
+
+#### 2. Job Management
+
+* Create job
+* View all jobs
+* Associate job with customer
+
+**Fields:**
+
+* Job ID
+* Job Name
+* Customer
+* Status
+* Date Created
+
+#### 3. Job Status Tracking
+
+* Predefined statuses:
+
+  * Pending
+  * In Progress
+  * Completed
+* Update job status
+
+#### 4. Basic Listing UI
+
+* Table view of jobs
+* Filter (optional, lightweight)
+* Sort (optional)
+
+---
+
+### Non-Functional Requirements
+
+* Runs locally (no internet required)
+* Uses SQLite database
+* Simple UI (minimal training required)
+* Deployable via:
+
+  * Local Python setup OR
+  * Docker container
+
+---
+
+### Technical Stack (Phase 0)
+
+* Backend: FastAPI
+* ORM: SQLAlchemy
+* Database: SQLite
+* Deployment:
+
+  * Docker (planned)
+  * Manual setup fallback
+
+---
+
+### Out of Scope (Phase 0)
+
+* Authentication / user roles
+* Advanced reporting
+* Notifications
+* Cloud sync
+* Complex UI/UX
+
+---
+
+## 6. Phase 1 – Preparation Plan
+
+### Objective
+
+Enhance usability and provide **decision-making visibility** without overcomplicating the system.
+
+---
+
+### Planned Features
+
+#### 1. Dashboard
+
+* Job counts by status
+* Daily/weekly workload overview
+* Simple visual summaries
+
+#### 2. Reporting
+
+* Generate basic reports:
+
+  * Jobs per customer
+  * Completed jobs over time
+* Export options:
+
+  * CSV / Excel
+
+#### 3. Search & Filtering
+
+* Search by:
+
+  * Customer name
+  * Job name
+* Filter by:
+
+  * Status
+  * Date range
+
+#### 4. UI Improvements
+
+* Cleaner layout
+* Faster navigation
+* Status color indicators
+
+---
+
+### Backend Enhancements
+
+* Additional API endpoints:
+
+  * `/reports`
+  * `/dashboard`
+* Query optimization for aggregations
+* Data indexing (if needed)
+
+---
+
+### Deployment Improvements
+
+* Docker Compose setup
+* Preconfigured environment
+* One-command startup
+
+---
+
+### Design Considerations
+
+* Keep logic simple and maintainable
+* Avoid premature microservices architecture
+* Maintain single deployable unit
+
+---
+
+## 7. Risks and Mitigation
+
+### Risk: Overengineering Early
+
+* **Mitigation:** Strict adherence to Phase 0 scope
+
+### Risk: User Resistance (Excel Habit)
+
+* **Mitigation:**
+
+  * Keep UI simple
+  * Mimic familiar workflows
+
+### Risk: Deployment Complexity
+
+* **Mitigation:**
+
+  * Provide Docker + manual setup options
+  * Create step-by-step installer guide
+
+---
+
+## 8. Strategic Advantage
+
+PBMS differentiates itself by:
+
+* Being **offline-first** (critical for SMEs)
+* Offering **low-risk adoption**
+* Supporting **gradual transition from Excel**
+* Designed for **real-world deployment constraints**
+
+---
+
+## 9. Next Immediate Steps
+
+1. Finalize SQLAlchemy ORM integration
+2. Create database initialization script
+3. Implement:
+
+   * POST /customers
+   * GET /customers
+   * POST /jobs
+   * GET /jobs
+4. Test using SQLite CLI
+5. Prepare Docker setup
+
+---
+
+## 10. Summary
+
+PBMS is positioned as a **practical, engineer-driven startup solution** targeting a real operational gap in small printing businesses.
+
+The approach prioritizes:
+
+* Simplicity over complexity
+* Deployment over perfection
+* Adoption over features
+
+By executing Phase 0 effectively, the system builds a strong foundation for scaling into a **full business management platform** in later phases.
+
+---

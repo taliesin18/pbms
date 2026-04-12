@@ -1,3 +1,11 @@
-from .job import Job
+from .customer import Customer, CustomerContact, CustomerAddress
+from .job import Job, JobFile, JobStatusHistory
 
-__all__ = ["Job", "Customer", "CustomerContact", "CustomerAddress", "JobFile", "JobStatusHistory"]
+__all__ = [
+    "Customer",
+    "CustomerContact",
+    "CustomerAddress",
+    "Job",
+    "JobFile",
+    "JobStatusHistory"
+]

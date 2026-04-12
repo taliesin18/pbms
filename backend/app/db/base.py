@@ -1,7 +1,11 @@
+from pathlib import Path
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base
 
-DATABASE_URL = "sqlite:///./pbms.db"
+BASE_DIR = Path(__file__).resolve().parents[2]
+DB_DIR = BASE_DIR / "data"
+DB_PATH = DB_DIR / "db.sqlite"
+DATABASE_URL = f"sqlite:///{DB_PATH.as_posix()}"
 
 engine = create_engine(
     DATABASE_URL,
