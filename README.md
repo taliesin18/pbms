@@ -1,5 +1,12 @@
 # pbms
-Phase 0: Initial setup for CI/CD pipeline and Docker integration
+PBMS (Print Business Management System) is shop-management software for Philippine print shops: tarpaulin, document, shirt, sticker and ID printing. v1 ships as a local LAN install, and the web version comes later.
+
+## Planning docs
+
+- [Market and operations research](docs/research/ph-print-shop-operations.md), with the [raw research notes](docs/research/notes/)
+- [System design](docs/design/system-design.md)
+- [Architecture decision records](docs/design/adr/)
+- [Agile delivery plan](docs/plan/agile-plan.md)
 
 ## Claude Code plugins
 
