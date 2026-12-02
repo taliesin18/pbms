@@ -1,0 +1,15 @@
+{
+  "extraKnownMarketplaces": {
+    "ponytail": {
+      "source": { "source": "github", "repo": "DietrichGebert/ponytail" }
+    },
+    "impeccable": {
+      "source": { "source": "github", "repo": "pbakaus/impeccable" }
+    }
+  },
+  "enabledPlugins": {
+    "ponytail@ponytail": true,
+    "impeccable@impeccable": true,
+    "superpowers@claude-plugins-official": true
+  }
+}
