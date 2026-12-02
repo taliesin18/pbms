@@ -1,6 +1,6 @@
 # ADR-0001: Ship v1 as a local-first LAN web app
 
-- Status: Proposed
+- Status: Accepted (2026-12-02, product owner deferred the choice to the design team)
 - Date: 2026-12-02
 
 ## Context

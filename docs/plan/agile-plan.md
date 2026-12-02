@@ -199,3 +199,5 @@ Velocity assumption: about 30 points per sprint for 2–3 developers. Point tota
 1. Is the first target segment tarp-led general print shops, or shirt shops? The research suggests shirts are the highest income line and tarp is the highest volume.
 2. Pricing model for the local edition: a monthly subscription, or a one-time license plus a yearly update fee?
 3. Are 2–3 developers starting January 2027 realistic? The sprint dates scale with team size.
+
+Decided: v1 is a LAN web app on the counter PC (ADR-0001, accepted 2 Dec 2026).
