@@ -1,0 +1,367 @@
+<title>PBMS Shop Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: app shell — header + tab strip, one working panel per tab; job board scrolls sideways on phones */
+:root{
+  --paper:#f4f6f8; --sheet:#ffffff; --ink:#13202b; --muted:#5b6875; --rule:#dde3e9;
+  --cyan:#0a7fa8; --cyan-soft:#e2f2f8; --magenta:#c2185b; --mag-soft:#fbe5ee;
+  --good:#1e7a46; --good-soft:#e3f3e9; --warn:#a15c00; --warn-soft:#fcefdc;
+  --display:"Archivo",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0f161c; --sheet:#17212a; --ink:#e7edf2; --muted:#98a6b3; --rule:#2a3843;
+  --cyan:#4cc0e6; --cyan-soft:#12303c; --magenta:#f06292; --mag-soft:#3a1826;
+  --good:#5fd394; --good-soft:#143224; --warn:#f0b35a; --warn-soft:#3a2a12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0f161c; --sheet:#17212a; --ink:#e7edf2; --muted:#98a6b3; --rule:#2a3843;
+  --cyan:#4cc0e6; --cyan-soft:#12303c; --magenta:#f06292; --mag-soft:#3a1826;
+  --good:#5fd394; --good-soft:#143224; --warn:#f0b35a; --warn-soft:#3a2a12; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+.demo{background:var(--warn-soft);color:var(--warn);font-size:13px;padding:8px 12px;border-radius:6px;margin-top:12px}
+header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:16px 8px}
+.brand{display:flex;align-items:center;gap:12px}
+.reg{width:28px;height:28px;flex:none}
+.brand h1{font-family:var(--display);font-weight:800;font-size:20px;margin:0;letter-spacing:-.01em}
+.brand small{display:block;color:var(--muted);font-size:12.5px}
+.who{font-size:13px;color:var(--muted)}
+.who b{color:var(--ink);font-weight:600}
+nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--rule);overflow-x:auto;margin-bottom:20px}
+nav.tabs button{font:600 14px var(--body);color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--cyan)}
+nav.tabs .count{font:500 11.5px var(--mono);background:var(--cyan-soft);color:var(--cyan);border-radius:10px;padding:1px 7px;margin-left:6px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+h2{font-family:var(--display);font-size:22px;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 18px;max-width:65ch}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:18px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.seg button,.chip{font:600 13.5px var(--body);border:1px solid var(--rule);background:var(--sheet);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
+.seg button[aria-pressed="true"],.chip[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px 14px}
+label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+input,select{font:500 15px var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:7px;padding:9px 10px;width:100%;text-transform:none;letter-spacing:0}
+.toggles{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.toggle{display:flex;align-items:center;gap:8px;font:500 14px var(--body);color:var(--ink);text-transform:none;letter-spacing:0;border:1px solid var(--rule);border-radius:7px;padding:8px 10px;flex-direction:row;cursor:pointer}
+.toggle input{width:auto}
+.hr{height:1px;background:var(--rule);margin:18px 0}
+.break{font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse;font-size:14.5px}
+.break td{padding:6px 0;border-bottom:1px dashed var(--rule)}
+.break td:last-child{text-align:right;font-family:var(--mono);white-space:nowrap}
+.break .why{color:var(--muted);font-size:12.5px;display:block}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px}
+.total span{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.total b{font:800 32px var(--display);font-variant-numeric:tabular-nums}
+.cost{font-size:13px;color:var(--muted);margin-top:4px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{font:600 14.5px var(--body);border-radius:8px;padding:10px 16px;cursor:pointer;border:1px solid var(--rule);background:var(--sheet);color:var(--ink)}
+.btn.primary{background:var(--cyan);border-color:var(--cyan);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0f161c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary{color:#0f161c}}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.note{font-size:13px;color:var(--muted)}
+/* board */
+.board{display:grid;grid-template-columns:repeat(6,minmax(200px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
+.col{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:10px;min-width:0;scroll-snap-align:start}
+.col h3{font:700 13px var(--display);text-transform:uppercase;letter-spacing:.06em;margin:2px 4px 10px;display:flex;justify-content:space-between;color:var(--muted)}
+.col h3 em{font:500 12px var(--mono);font-style:normal}
+.card{display:block;width:100%;text-align:left;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:10px;margin-bottom:8px;cursor:pointer;color:var(--ink);font:inherit}
+.card .jo{font:500 12px var(--mono);color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.card .cust{font-weight:600;margin:3px 0 2px}
+.card .item{font-size:13px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.tag{font:600 11px var(--body);border-radius:4px;padding:2px 6px;text-transform:uppercase;letter-spacing:.04em}
+.tag.rush{background:var(--mag-soft);color:var(--magenta)}
+.tag.bal{background:var(--warn-soft);color:var(--warn)}
+.tag.paid{background:var(--good-soft);color:var(--good)}
+.tag.late{background:var(--magenta);color:#fff}
+/* drawer / modal */
+.scrim{position:fixed;inset:0;background:rgba(10,16,22,.45);display:flex;justify-content:flex-end;z-index:20}
+.drawer{background:var(--sheet);width:min(460px,100%);height:100%;overflow-y:auto;padding:20px max(20px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) 20px;padding-top:calc(20px + env(safe-area-inset-top,0px))}
+.drawer h2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.x{border:0;background:none;font-size:24px;color:var(--muted);cursor:pointer;line-height:1}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 12px;font-size:14px;margin:12px 0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+.steps{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 4px}
+.steps span{font:600 11px var(--body);text-transform:uppercase;letter-spacing:.04em;padding:4px 7px;border-radius:4px;background:var(--paper);color:var(--muted)}
+.steps span.on{background:var(--cyan);color:#fff}
+.steps span.done{background:var(--cyan-soft);color:var(--cyan)}
+.pays{font-variant-numeric:tabular-nums;font-size:14px;width:100%;border-collapse:collapse}
+.pays td{padding:5px 0;border-bottom:1px dashed var(--rule)}
+.pays td:last-child{text-align:right;font-family:var(--mono)}
+.alert{border-radius:8px;padding:10px 12px;font-size:13.5px;margin-top:10px}
+.alert.warn{background:var(--warn-soft);color:var(--warn)}
+.alert.good{background:var(--good-soft);color:var(--good)}
+.methods{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+/* claim stub: 80mm thermal look */
+.stub{background:#fff;color:#111;font-family:var(--mono);font-size:12.5px;width:min(300px,100%);margin:12px auto;padding:16px 14px;border:1px solid #ccc;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.stub .c{text-align:center}
+.stub hr{border:0;border-top:1px dashed #999;margin:8px 0}
+.stub .row{display:flex;justify-content:space-between;gap:8px}
+.stub .big{font-size:20px;font-weight:500;letter-spacing:.04em}
+/* today */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.tile{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:14px}
+.tile span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.tile b{display:block;font:800 26px var(--display);font-variant-numeric:tabular-nums;margin-top:4px}
+.tile small{color:var(--muted);font-size:12.5px}
+.list{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.list th{text-align:left;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:6px 8px;border-bottom:1px solid var(--rule)}
+.list td{padding:8px;border-bottom:1px solid var(--rule)}
+.list td.n{text-align:right;font-family:var(--mono)}
+.tablewrap{overflow-x:auto}
+.meter{height:8px;background:var(--paper);border-radius:4px;overflow:hidden;border:1px solid var(--rule)}
+.meter i{display:block;height:100%;background:var(--cyan)}
+.meter i.low{background:var(--magenta)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:10px 16px;border-radius:8px;font-size:14px;z-index:30;max-width:calc(100% - 32px)}
+.mono{font-family:var(--mono)}
+@media (prefers-reduced-motion:no-preference){.drawer{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(24px);opacity:.6}}}
+</style>
+
+<div class="wrap">
+  <div class="demo">Interview prototype with sample data. Nothing you enter is saved, and refreshing the page resets it.</div>
+  <header class="top">
+    <div class="brand">
+      <svg class="reg" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="8" fill="none" stroke="var(--ink)" stroke-width="1.6"/><path d="M14 1v26M1 14h26" stroke="var(--ink)" stroke-width="1.6"/><circle cx="14" cy="14" r="3" fill="var(--cyan)"/></svg>
+      <div><h1>PBMS</h1><small>JM Print Hub · Main branch (sample shop)</small></div>
+    </div>
+    <div class="who">Logged in: <b>Ana</b> · Front desk</div>
+  </header>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-quote" aria-selected="true" data-tab="quote">New quote</button>
+    <button role="tab" id="tab-board" aria-selected="false" data-tab="board">Job board <span class="count" id="boardCount"></span></button>
+    <button role="tab" id="tab-today" aria-selected="false" data-tab="today">Today</button>
+  </nav>
+  <main id="view"></main>
+</div>
+<div id="layer"></div>
+
+<script>
+const peso = n => "₱" + Math.round(n).toLocaleString("en-PH");
+const STAGES = ["Layout","Proof sent","Printing","Finishing","Ready","Released"];
+const TARP = {"10oz":{rate:12,cost:6,label:"10 oz (1–3 months outdoor)"},"13oz":{rate:18,cost:8,label:"13 oz (3–6 months)"},"15oz":{rate:25,cost:11,label:"15 oz (6+ months)"}};
+const DOC = {Short:{bw:2,ct:5,cf:9},A4:{bw:2.5,ct:6,cf:10},Long:{bw:3,ct:7,cf:12},A3:{bw:7,ct:15,cf:20}};
+const SHIRT_TIERS = [[1,5,550],[6,30,380],[31,100,290],[101,1e9,220]];
+let seq = 131;
+const today = new Date(); const d = (h)=>{const t=new Date(today); t.setHours(t.getHours()+h); return t;};
+const fmtDue = t => t.toLocaleString("en-PH",{weekday:"short",hour:"numeric",minute:"2-digit"});
+let jobs = [
+  {no:124,cust:"Brgy. San Roque (LGU)",phone:"0917 555 0142",item:"Tarp 4×8 ft, 13 oz, eyelets",total:676,stage:4,due:d(-3),rush:false,ch:"Walk-in",pays:[{amt:676,m:"Cash",ref:""}],terms:false},
+  {no:125,cust:"Mika Santos",phone:"0918 222 9087",item:"Tarp 3×6 ft birthday, 10 oz",total:516,stage:1,due:d(4),rush:true,ch:"Messenger",pays:[{amt:258,m:"GCash",ref:"7012 3349 8821"}],terms:false},
+  {no:126,cust:"St. Joseph Academy",phone:"0927 111 4410",item:"60 sublimation shirts, back print",total:20400,stage:2,due:d(28),rush:false,ch:"Viber",pays:[{amt:10200,m:"Bank",ref:"BDO 448812"}],terms:true},
+  {no:127,cust:"Kuya Ben's Carinderia",phone:"0995 400 1180",item:"Tarp 2×3 ft menu, 13 oz",total:408,stage:0,due:d(6),rush:false,ch:"Messenger",pays:[],terms:false},
+  {no:128,cust:"Walk-in (Jessa)",phone:"0961 909 3321",item:"Long B/W 120 pages × 2",total:360,stage:4,due:d(-1),rush:false,ch:"Walk-in",pays:[{amt:200,m:"Cash",ref:""}],terms:false},
+  {no:129,cust:"Coun. R. Dela Cruz",phone:"0917 808 6611",item:"50 tarps 2×3 ft, 10 oz",total:5400,stage:3,due:d(20),rush:false,ch:"Messenger",pays:[{amt:2700,m:"GCash",ref:"7012 5531 0045"}],terms:false},
+  {no:130,cust:"Lito Reyes",phone:"0908 712 3300",item:"Tarp 6×10 ft store sign, 15 oz",total:1950,stage:4,due:d(-80),rush:false,ch:"Walk-in",pays:[{amt:975,m:"Maya",ref:"MY 220190"}],terms:false},
+];
+const paid = j => j.pays.reduce((a,p)=>a+p.amt,0);
+const bal = j => Math.max(0,j.total-paid(j));
+let q = {prod:"tarp",w:3,h:6,mat:"13oz",eyelets:true,layout:true,rush:false,paper:"Long",color:"bw",pages:30,copies:1,qty:24,back:true,cust:"",phone:"",ch:"Messenger",due:"Tomorrow 5 PM"};
+let tab="quote";
+
+function quote(){
+  const L=[]; let cost=0;
+  if(q.prod==="tarp"){
+    const w=+q.w||0,h=+q.h||0,area=w*h,bill=Math.max(area,6),m=TARP[q.mat];
+    L.push(["Tarpaulin "+w+"×"+h+" ft, "+q.mat, bill+" sq ft × "+peso(m.rate)+(area<6?" (6 sq ft minimum)":""), bill*m.rate]);
+    cost+=bill*m.cost;
+    if(q.eyelets){const n=Math.max(4,Math.ceil(2*(w+h)/2)); L.push(["Eyelets", n+" pcs, about every 2 ft × ₱5", n*5]); cost+=n*1.5;}
+  } else if(q.prod==="doc"){
+    const pages=(+q.pages||0)*(+q.copies||0), r=DOC[q.paper][q.color]; const bulk=q.color==="bw"&&pages>=100;
+    const rate=bulk? r*0.6 : r;
+    L.push([q.paper+" "+({bw:"black & white",ct:"color text",cf:"full color"})[q.color], pages+" pages × "+peso(rate).replace("₱","₱")+(bulk?" (bulk rate, 100+ pages)":""), pages*rate]);
+    cost+=pages*(q.color==="bw"?0.6:2.5);
+  } else {
+    const n=+q.qty||0, t=SHIRT_TIERS.find(t=>n>=t[0]&&n<=t[1]);
+    L.push(["Sublimation shirts", n+" pcs × "+peso(t[2])+" ("+t[0]+(t[1]<1e9?"–"+t[1]:"+")+" pc tier)", n*t[2]]);
+    if(q.back) L.push(["Back print", n+" × ₱50", n*50]);
+    cost+=n*140;
+  }
+  if(q.layout) L.push(["Layout fee","one design, up to 2 revisions",300]);
+  let sub=L.reduce((a,l)=>a+l[2],0);
+  if(q.rush){const r=Math.round(sub*0.4); L.push(["Rush (same day)","+40%",r]); sub+=r;}
+  return {lines:L,total:Math.round(sub),cost:Math.round(cost)};
+}
+function itemLabel(){
+  if(q.prod==="tarp") return "Tarp "+q.w+"×"+q.h+" ft, "+q.mat+(q.eyelets?", eyelets":"");
+  if(q.prod==="doc") return q.paper+" "+(q.color==="bw"?"B/W":"color")+" "+q.pages+" pages × "+q.copies;
+  return q.qty+" sublimation shirts"+(q.back?", back print":"");
+}
+
+function renderQuote(){
+  const r=quote();
+  const f = q.prod==="tarp" ? `
+    <div class="fields">
+      <label>Width (ft)<input id="w" type="number" min="1" step="0.5" value="${q.w}"></label>
+      <label>Height (ft)<input id="h" type="number" min="1" step="0.5" value="${q.h}"></label>
+      <label>Material<select id="mat">${Object.entries(TARP).map(([k,v])=>`<option value="${k}" ${k===q.mat?"selected":""} title="${v.label}">${k.replace("oz"," oz")} · ₱${v.rate}/sq ft</option>`).join("")}</select></label>
+    </div>
+    <div class="toggles"><label class="toggle"><input type="checkbox" id="eyelets" ${q.eyelets?"checked":""}> Eyelets</label></div>`
+  : q.prod==="doc" ? `
+    <div class="fields">
+      <label>Paper<select id="paper">${["Short","A4","Long","A3"].map(p=>`<option ${p===q.paper?"selected":""}>${p}</option>`).join("")}</select></label>
+      <label>Print<select id="color"><option value="bw" ${q.color==="bw"?"selected":""}>Black & white</option><option value="ct" ${q.color==="ct"?"selected":""}>Color, mostly text</option><option value="cf" ${q.color==="cf"?"selected":""}>Color, full image</option></select></label>
+      <label>Pages<input id="pages" type="number" min="1" value="${q.pages}"></label>
+      <label>Copies<input id="copies" type="number" min="1" value="${q.copies}"></label>
+    </div>`
+  : `
+    <div class="fields">
+      <label>Quantity<input id="qty" type="number" min="1" value="${q.qty}"></label>
+    </div>
+    <div class="toggles"><label class="toggle"><input type="checkbox" id="back" ${q.back?"checked":""}> Back print</label></div>`;
+  view.innerHTML = `
+  <h2>Quote a job</h2>
+  <p class="sub">Pick the product, enter the size or quantity, and the price is computed from the shop's own price list. Every peso in the total is explained.</p>
+  <div class="grid2">
+    <section class="panel">
+      <div class="seg" role="group" aria-label="Product">
+        ${[["tarp","Tarpaulin"],["doc","Documents"],["shirt","Shirts"]].map(([k,l])=>`<button id="p-${k}" data-prod="${k}" aria-pressed="${q.prod===k}">${l}</button>`).join("")}
+      </div>
+      ${f}
+      <div class="toggles">
+        <label class="toggle"><input type="checkbox" id="layout" ${q.layout?"checked":""}> Layout by us (₱300)</label>
+        <label class="toggle"><input type="checkbox" id="rush" ${q.rush?"checked":""}> Rush, same day (+40%)</label>
+      </div>
+      <div class="hr"></div>
+      <div class="fields">
+        <label>Customer<input id="cust" placeholder="Name or FB name" value="${q.cust}"></label>
+        <label>Mobile<input id="phone" placeholder="09xx xxx xxxx" value="${q.phone}"></label>
+        <label>Came in via<select id="ch">${["Messenger","Walk-in","Viber","Phone call","Email"].map(c=>`<option ${c===q.ch?"selected":""}>${c}</option>`).join("")}</select></label>
+        <label>Due<input id="due" value="${q.due}"></label>
+      </div>
+    </section>
+    <section class="panel" aria-live="polite">
+      <table class="break"><tbody>${r.lines.map(l=>`<tr><td>${l[0]}<span class="why">${l[1]}</span></td><td>${peso(l[2])}</td></tr>`).join("")}</tbody></table>
+      <div class="total"><span>Total</span><b>${peso(r.total)}</b></div>
+      <div class="cost">50% downpayment: <b>${peso(Math.ceil(r.total/2))}</b> · Est. material cost ${peso(r.cost)} · Margin ${r.total?Math.round((1-r.cost/r.total)*100):0}%</div>
+      <div class="actions">
+        <button class="btn" id="copyQ">Copy quote for Messenger</button>
+        <button class="btn primary" id="mkJO">Create job order</button>
+      </div>
+      <p class="note">The margin line is only shown to the owner in the real app.</p>
+    </section>
+  </div>`;
+  view.querySelectorAll("[data-prod]").forEach(b=>b.onclick=()=>{q.prod=b.dataset.prod;renderQuote();});
+  ["w","h","pages","copies","qty","cust","phone","due"].forEach(id=>{const el=document.getElementById(id); if(el) el.oninput=()=>{q[id]=el.value; if(!["cust","phone","due"].includes(id)) refreshTotals();};});
+  ["mat","paper","color","ch"].forEach(id=>{const el=document.getElementById(id); if(el) el.onchange=()=>{q[id]=el.value;renderQuote();};});
+  ["eyelets","layout","rush","back"].forEach(id=>{const el=document.getElementById(id); if(el) el.onchange=()=>{q[id]=el.checked;renderQuote();};});
+  copyQ.onclick=()=>{const r=quote(); const txt=`Hi${q.cust?" "+q.cust:""}! Here's your quote from JM Print Hub:\n`+r.lines.map(l=>`• ${l[0]} (${l[1]}): ${peso(l[2])}`).join("\n")+`\nTOTAL: ${peso(r.total)}\n50% downpayment (${peso(Math.ceil(r.total/2))}) via GCash 0917 000 0000 to start. Salamat po!`;
+    const done=()=>toast("Quote copied. Paste it into the Messenger chat.");
+    try{navigator.clipboard.writeText(txt).then(done,()=>showText(txt));}catch(e){showText(txt);} };
+  mkJO.onclick=()=>createJO();
+}
+function refreshTotals(){ // keep focus while typing: re-render only the right panel
+  const r=quote(); const p=view.querySelectorAll(".panel")[1];
+  p.querySelector(".break tbody").innerHTML=r.lines.map(l=>`<tr><td>${l[0]}<span class="why">${l[1]}</span></td><td>${peso(l[2])}</td></tr>`).join("");
+  p.querySelector(".total b").textContent=peso(r.total);
+  p.querySelector(".cost").innerHTML=`50% downpayment: <b>${peso(Math.ceil(r.total/2))}</b> · Est. material cost ${peso(r.cost)} · Margin ${r.total?Math.round((1-r.cost/r.total)*100):0}%`;
+}
+function showText(txt){ modal(`<h2>Copy this quote <button class="x" data-close aria-label="Close">×</button></h2><textarea id="qt" style="width:100%;height:220px;font:13px var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:10px">${txt}</textarea>`); setTimeout(()=>{const t=document.getElementById("qt"); t&&t.select();},50);}
+
+function createJO(){
+  const r=quote(); const j={no:seq++,cust:q.cust||"Walk-in customer",phone:q.phone||"—",item:itemLabel(),total:r.total,stage:0,due:d(q.rush?4:24),rush:q.rush,ch:q.ch,pays:[],terms:false,fresh:true};
+  jobs.push(j); updateCount(); openJob(j.no,true);
+}
+
+function stubHTML(j){
+  return `<div class="stub" aria-label="Claim stub">
+    <div class="c"><b>JM PRINT HUB</b><br>Rizal Ave., San Roque<br>0917 000 0000</div><hr>
+    <div class="c">CLAIM STUB</div><div class="c big">JO-${String(j.no).padStart(6,"0")}</div><hr>
+    <div class="row"><span>Customer</span><span>${j.cust}</span></div>
+    <div class="row"><span>Item</span><span style="text-align:right">${j.item}</span></div>
+    <div class="row"><span>Due</span><span>${fmtDue(j.due)}</span></div><hr>
+    <div class="row"><span>Total</span><span>${peso(j.total)}</span></div>
+    <div class="row"><span>Paid</span><span>${peso(paid(j))}</span></div>
+    <div class="row"><b>Balance</b><b>${peso(bal(j))}</b></div><hr>
+    <div class="c" style="font-size:11px">Present this stub to claim. Unclaimed after 30 days may be disposed.<br>THIS IS NOT A SALES INVOICE.</div></div>`;
+}
+
+function openJob(no,isNew){
+  const j=jobs.find(x=>x.no===no); let method="GCash";
+  const draw=()=>{
+    const b=bal(j), last=j.stage===5, next=STAGES[j.stage+1];
+    const blocked = next==="Released" && b>0 && !j.terms;
+    layer.querySelector(".drawer").innerHTML=`
+      <h2><span class="mono" style="font-size:18px">JO-${String(j.no).padStart(6,"0")}</span><button class="x" data-close aria-label="Close">×</button></h2>
+      ${isNew?`<div class="alert good">Job order created. Print the claim stub and take the downpayment.</div>`:""}
+      <div class="steps">${STAGES.map((s,i)=>`<span class="${i<j.stage?"done":i===j.stage?"on":""}">${s}</span>`).join("")}</div>
+      <dl class="kv"><dt>Customer</dt><dd>${j.cust}<br><span class="note">${j.phone} · via ${j.ch}</span></dd>
+        <dt>Item</dt><dd>${j.item}${j.rush?' <span class="tag rush">Rush</span>':""}</dd>
+        <dt>Due</dt><dd>${fmtDue(j.due)}${j.due<today&&j.stage<5?' <span class="tag late">Overdue</span>':""}</dd>
+        <dt>Terms</dt><dd>${j.terms?"30-day terms (school PO)":"Pay before release"}</dd></dl>
+      <table class="pays"><tbody>
+        <tr><td>Total</td><td>${peso(j.total)}</td></tr>
+        ${j.pays.map(p=>`<tr><td>${p.m}${p.ref?` <span class="note">ref ${p.ref}</span>`:""}</td><td>−${peso(p.amt)}</td></tr>`).join("")}
+        <tr><td><b>Balance</b></td><td><b>${peso(b)}</b></td></tr></tbody></table>
+      ${b>0?`<div class="hr"></div><b>Record a payment</b>
+        <div class="methods">${["Cash","GCash","Maya","Bank","QR Ph"].map(m=>`<button class="chip" data-m="${m}" aria-pressed="${m===method}">${m}</button>`).join("")}</div>
+        <div class="fields"><label>Amount<input id="payAmt" type="number" value="${j.pays.length?b:Math.ceil(j.total/2)}"></label>
+        <label>Reference no.<input id="payRef" placeholder="${method==="Cash"?"optional":"from the screenshot"}"></label></div>
+        <div class="actions"><button class="btn" id="payBtn">Save payment</button></div>`:`<div class="alert good">Fully paid.</div>`}
+      <div class="hr"></div>
+      ${!last?`<div class="actions">${j.stage===1?`<button class="btn" id="revise">Customer asked for changes</button>`:""}<button class="btn primary" id="adv" ${blocked?"disabled":""}>${j.stage===1?"Customer approved the proof":"Move to "+next}</button></div>
+        ${blocked?`<div class="alert warn">Collect the ${peso(b)} balance before releasing. The owner can override with a PIN.</div>`:""}`:`<div class="alert good">Released to customer.</div>`}
+      <details style="margin-top:14px" ${isNew?"open":""}><summary style="cursor:pointer;font-weight:600">Claim stub (80 mm)</summary>${stubHTML(j)}</details>`;
+    const dr=layer.querySelector(".drawer");
+    dr.querySelectorAll("[data-m]").forEach(c=>c.onclick=()=>{method=c.dataset.m;draw();});
+    const pb=dr.querySelector("#payBtn"); if(pb) pb.onclick=()=>{const a=+dr.querySelector("#payAmt").value; if(!(a>0)){toast("Enter an amount above zero.");return;} j.pays.push({amt:Math.min(a,bal(j)),m:method,ref:dr.querySelector("#payRef").value}); isNew=false; toast(peso(a)+" "+method+" payment saved."); draw(); rerender();};
+    const ad=dr.querySelector("#adv"); if(ad) ad.onclick=()=>{j.stage++; isNew=false; toast("JO-"+String(j.no).padStart(6,"0")+" moved to "+STAGES[j.stage]+"."); draw(); rerender();};
+    const rv=dr.querySelector("#revise"); if(rv) rv.onclick=()=>{j.stage=0; j.rev=(j.rev||0)+1; toast("Sent back to Layout. Revision "+j.rev+" logged."); draw(); rerender();};
+    dr.querySelectorAll("[data-close]").forEach(x=>x.onclick=close);
+  };
+  layer.innerHTML=`<div class="scrim"><aside class="drawer" role="dialog" aria-modal="true" aria-label="Job order"></aside></div>`;
+  layer.querySelector(".scrim").onclick=e=>{if(e.target.classList.contains("scrim")) close();};
+  draw();
+}
+function modal(html){layer.innerHTML=`<div class="scrim"><aside class="drawer" role="dialog" aria-modal="true">${html}</aside></div>`; layer.querySelectorAll("[data-close]").forEach(x=>x.onclick=close); layer.querySelector(".scrim").onclick=e=>{if(e.target.classList.contains("scrim")) close();};}
+function close(){layer.innerHTML=""; if(tab==="quote"){} rerender();}
+function rerender(){ if(tab==="board") renderBoard(); else if(tab==="today") renderToday(); updateCount(); }
+
+function renderBoard(){
+  view.innerHTML=`<h2>Job board</h2><p class="sub">Every open job by stage. Tap a card to record a payment, approve a proof or move it along. Rush and overdue jobs stand out.</p>
+  <div class="board">${STAGES.map((s,i)=>{const js=jobs.filter(j=>j.stage===i).sort((a,b)=>(b.rush-a.rush)||(a.due-b.due));
+    return `<section class="col"><h3>${s}<em>${js.length}</em></h3>${js.map(j=>{const b=bal(j);return `<button class="card" data-jo="${j.no}">
+      <div class="jo"><span>JO-${String(j.no).padStart(6,"0")}</span><span>${fmtDue(j.due)}</span></div>
+      <div class="cust">${j.cust}</div><div class="item">${j.item}</div>
+      <div class="tags">${j.rush?'<span class="tag rush">Rush</span>':""}${j.due<today&&i<5?'<span class="tag late">Overdue</span>':""}${b>0?`<span class="tag bal">Bal ${peso(b)}</span>`:'<span class="tag paid">Paid</span>'}${j.terms?'<span class="tag paid">Terms</span>':""}</div></button>`}).join("")||'<p class="note" style="margin:4px">No jobs</p>'}</section>`}).join("")}</div>`;
+  view.querySelectorAll("[data-jo]").forEach(c=>c.onclick=()=>openJob(+c.dataset.jo,false));
+}
+
+function renderToday(){
+  const all=jobs.flatMap(j=>j.pays); const by=m=>all.filter(p=>p.m===m).reduce((a,p)=>a+p.amt,0);
+  const unpaid=jobs.filter(j=>bal(j)>0&&j.stage<5).sort((a,b)=>bal(b)-bal(a));
+  const unclaimed=jobs.filter(j=>j.stage===4&&j.due<today);
+  const rolls=[["Tarp 13 oz, 4 ft roll",18,164],["Tarp 10 oz, 3 ft roll",96,164],["Tarp 15 oz, 6 ft roll",120,164],["Eco-solvent ink, cyan (L)",0.4,1],["Shirts, white, size M",22,60]];
+  view.innerHTML=`<h2>Today at the counter</h2><p class="sub">What the owner checks at closing: money in by method, balances still out, jobs nobody has claimed, and materials running low.</p>
+  <div class="tiles">
+    <div class="tile"><span>Collected</span><b>${peso(all.reduce((a,p)=>a+p.amt,0))}</b><small>${all.length} payments</small></div>
+    <div class="tile"><span>Cash drawer</span><b>${peso(by("Cash"))}</b><small>Count at closing</small></div>
+    <div class="tile"><span>GCash / Maya / Bank</span><b>${peso(by("GCash")+by("Maya")+by("Bank")+by("QR Ph"))}</b><small>Check against the app</small></div>
+    <div class="tile"><span>Balances out</span><b>${peso(unpaid.reduce((a,j)=>a+bal(j),0))}</b><small>${unpaid.length} open jobs</small></div>
+  </div>
+  <div class="grid2">
+    <section class="panel"><h3 style="font-family:var(--display);margin:0 0 8px">Unpaid balances</h3><div class="tablewrap"><table class="list"><thead><tr><th>Job</th><th>Customer</th><th>Stage</th><th style="text-align:right">Balance</th></tr></thead><tbody>
+      ${unpaid.map(j=>`<tr><td class="mono">${j.no}</td><td>${j.cust}</td><td>${STAGES[j.stage]}</td><td class="n">${peso(bal(j))}</td></tr>`).join("")}</tbody></table></div>
+      <h3 style="font-family:var(--display);margin:18px 0 8px">Ready but not claimed</h3>
+      ${unclaimed.length?`<div class="tablewrap"><table class="list"><tbody>${unclaimed.map(j=>`<tr><td class="mono">${j.no}</td><td>${j.cust}<br><span class="note">${j.phone}</span></td><td class="n">${Math.max(1,Math.round((today-j.due)/864e5))} day(s)</td></tr>`).join("")}</tbody></table></div><div class="actions"><button class="btn" id="sms">Text them a pickup reminder</button></div>`:'<p class="note">None.</p>'}
+    </section>
+    <section class="panel"><h3 style="font-family:var(--display);margin:0 0 8px">Materials</h3>
+      ${rolls.map(([n,left,full])=>{const p=Math.min(100,left/full*100);return `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${n}</span><span class="mono">${left} ${full===1?"L":full===60?"pcs":"ft left"}</span></div><div class="meter"><i class="${p<20?"low":""}" style="width:${p}%"></i></div></div>`}).join("")}
+      <p class="note">Tarp is tracked per roll by length left. Each printed job deducts its length, and the operator confirms it.</p>
+    </section>
+  </div>`;
+  const s=document.getElementById("sms"); if(s) s.onclick=()=>toast("In the real app this sends an SMS. Here, nothing is sent.");
+}
+function updateCount(){boardCount.textContent=jobs.filter(j=>j.stage<5).length;}
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600);}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",x===b));
+  if(tab==="quote") renderQuote(); else if(tab==="board") renderBoard(); else renderToday(); location.hash=tab;});
+const start=(location.hash||"").slice(1); if(["board","today"].includes(start)){document.querySelector(`[data-tab="${start}"]`).click();} else renderQuote();
+updateCount();
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&layer.innerHTML) close();});
+</script>
